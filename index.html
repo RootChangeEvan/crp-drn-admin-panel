@@ -1167,10 +1167,12 @@ function renderContactsTable() {
   let anyMissing = false;
   Object.keys(leadRoster).forEach(function(state) {
     const statusByLead = {};
+    const leadLastWeek = {};
     let mostRecent = null;
     if (lastStatusData && lastStatusData.states && lastStatusData.states[state] && lastStatusData.states[state].leads) {
       lastStatusData.states[state].leads.forEach(function(l) {
         statusByLead[l.name] = l.status || (l.reportedThisPeriod ? 'reported' : 'missing');
+        leadLastWeek[l.name] = (l.reportedLastWeek === true || l.reportedLastWeek === false) ? l.reportedLastWeek : null;
         if (l.lastSubmission && (!mostRecent || l.lastSubmission > mostRecent)) mostRecent = l.lastSubmission;
       });
     }
@@ -1205,11 +1207,14 @@ function renderContactsTable() {
         status === 'missing'     ? '<span style="color:#DC2626;font-size:11.5px;">&#9679; Missing</span>' :
         status === 'not_yet_due' ? '<span style="color:#9CA3AF;font-size:11.5px;">&#9679; Not yet due</span>' :
         '<span style="color:#9CA3AF;font-size:11.5px;">—</span>';
+      const lw = leadLastWeek[leadName];
+      const lastWeekHtml = lw === true  ? '<div style="font-size:10.5px;color:#6B7280;">Last week: reported</div>' :
+                           lw === false ? '<div style="font-size:10.5px;color:#DC2626;">Last week: missing</div>' : '';
 
       rows += '<tr>' +
         '<td style="padding:6px 4px;border-bottom:1px solid #F3F4F6;text-align:center;">' + checkboxHtml + '</td>' +
         '<td style="padding:6px 4px;font-size:13px;color:#374151;border-bottom:1px solid #F3F4F6;">' + leadName + '</td>' +
-        '<td style="padding:6px 4px;border-bottom:1px solid #F3F4F6;white-space:nowrap;">' + statusHtml + '</td>' +
+        '<td style="padding:6px 4px;border-bottom:1px solid #F3F4F6;white-space:nowrap;">' + statusHtml + lastWeekHtml + '</td>' +
         '<td style="padding:6px 4px;border-bottom:1px solid #F3F4F6;">' +
           '<input type="text" id="' + inputId + '" value="' + currentEmail + '" placeholder="email@example.org" style="width:190px;padding:4px 8px;border:1.5px solid ' + (currentEmail ? '#E5E7EB' : '#FCA5A5') + ';border-radius:6px;font-size:12px;"> ' +
           '<button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;" onclick="saveContactEmail(\'' + state.replace(/'/g,"\\'") + '\', \'' + leadName.replace(/'/g,"\\'") + '\', \'' + inputId + '\')">Save</button> ' +
