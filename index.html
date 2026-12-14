@@ -643,7 +643,6 @@ async function saveRecipients(type) {
 function buildStateChecks() {
   const wrap = document.getElementById('gen-state-checks');
   STATES.forEach(function(s) {
-    if (s.indexOf('(ELCC)') !== -1) return; // ELCC is tracked for status only; not part of dashboard report generation
     const label = document.createElement('label');
     label.className = 'state-check';
     label.innerHTML = '<input type="checkbox" value="' + s + '" checked> ' + s;
