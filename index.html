@@ -1143,6 +1143,22 @@ async function loadCRTStatus() {
 // re-renders so toggling a checkbox survives a table refresh.
 let reminderSelection = {};
 
+// Label for the reporting period the "This Period" status refers to:
+// the calendar month for monthly reporters, Monday-Sunday of the current
+// week for weekly reporters (same windows the status check in the script uses).
+function currentPeriodLabel(state) {
+  const now = new Date();
+  if (stateCadence[state] === 'monthly') {
+    return 'Monthly &mdash; ' + now.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  }
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  const fmt = function(d){ return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+  return 'Weekly &mdash; ' + fmt(mon) + ' to ' + fmt(sun);
+}
+
 function renderContactsTable() {
   const wrap = document.getElementById('contacts-table-wrap');
   if (!wrap) return;
@@ -1163,7 +1179,8 @@ function renderContactsTable() {
       : '';
 
     rows += '<tr><td colspan="5" style="padding:10px 4px 4px;font-size:12px;font-weight:700;color:#374151;border-bottom:1px solid #E5E7EB;">' +
-      state + '<span style="font-weight:400;color:#9CA3AF;">' + mostRecentLabel + '</span></td></tr>';
+      state + '<span style="font-weight:600;color:#22378C;"> &middot; ' + currentPeriodLabel(state) + '</span>' +
+      '<span style="font-weight:400;color:#9CA3AF;">' + mostRecentLabel + '</span></td></tr>';
 
     const manager = lastManagerContacts[state] || TCC_MANAGERS_ADMIN[state];
     const mgrInputId = 'manager-email-' + state.replace(/\s+/g,'');
@@ -1219,7 +1236,7 @@ function renderContactsTable() {
       '<thead><tr>' +
         '<th style="width:32px;"></th>' +
         '<th style="text-align:left;font-size:11px;color:#9CA3AF;text-transform:uppercase;padding:4px;">Lead</th>' +
-        '<th style="text-align:left;font-size:11px;color:#9CA3AF;text-transform:uppercase;padding:4px;">This Period</th>' +
+        '<th style="text-align:left;font-size:11px;color:#9CA3AF;text-transform:uppercase;padding:4px;">This Period (see dates above)</th>' +
         '<th style="text-align:left;font-size:11px;color:#9CA3AF;text-transform:uppercase;padding:4px;">Email</th>' +
         '<th style="text-align:left;font-size:11px;color:#9CA3AF;text-transform:uppercase;padding:4px;">Manager</th>' +
       '</tr></thead>' +
