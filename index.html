@@ -440,8 +440,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 
     <!-- Social Following / Media Reach (manual entry) -->
     <div class="card">
-      <div class="card-title">Update Social Following / Media Reach</div>
-      <div class="card-sub">Neither Social Following nor Media Reach is collected anywhere in the weekly form, so neither can be calculated automatically like Total Members. Pick which one, enter the current value for a state and month here — this writes directly to Supabase and only touches that one field, nothing else on that row.</div>
+      <div class="card-title">Enter Social Following / Correct Media Reach</div>
+      <div class="card-sub">
+        For the two dashboard numbers the weekly form can't supply on its own. Choose a state and month, enter the value, and click Update. The new value replaces what is stored for that state and month; nothing else on that row changes.
+        <ul style="margin:8px 0 0 18px;padding:0;line-height:1.55;">
+          <li><strong>Social Following</strong>: not collected anywhere in the weekly form, so enter it here (the current follower total). It is never overwritten automatically.</li>
+          <li><strong>Media Reach</strong>: normally calculated automatically from the media hits reported in the weekly form. Use this only to correct a month's figure. If that state submits another weekly report for the same month, the automatic calculation replaces your correction.</li>
+        </ul>
+      </div>
 
       <div class="form-row">
         <div class="form-group">
