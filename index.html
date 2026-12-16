@@ -712,6 +712,15 @@ function psParseDate(v) {
   const d = new Date(v);
   return isNaN(d) ? null : d;
 }
+// A group can be a state or a program (FFD, ELCC), so the count says which.
+function psCount(list) {
+  const progs  = list.filter(function(i) { return /\([^)]+\)\s*$/.test(i.state); }).length;
+  const states = list.length - progs;
+  const parts = [];
+  if (states || !progs) parts.push(states + (states === 1 ? ' state' : ' states'));
+  if (progs) parts.push(progs + (progs === 1 ? ' program' : ' programs'));
+  return parts.join(', ');
+}
 function psShort(state) {
   const m = /\(([^)]+)\)\s*$/.exec(state);
   return m ? m[1] : state;
@@ -742,8 +751,8 @@ function renderPipelineStatus(data, lastReports) {
   const sun = new Date(mon);   sun.setDate(mon.getDate() + 6);
   const fmt = function(d, o) { return d.toLocaleDateString('en-US', o); };
   document.getElementById('ps-period').textContent =
-    'Weekly states: week of ' + fmt(mon, {month:'short', day:'numeric'}) + ' to ' + fmt(sun, {month:'short', day:'numeric'}) +
-    '. Monthly states: ' + fmt(today, {month:'long', year:'numeric'}) + '.';
+    'Weekly reporters: week of ' + fmt(mon, {month:'short', day:'numeric'}) + ' to ' + fmt(sun, {month:'short', day:'numeric'}) +
+    '. Monthly reporters: ' + fmt(today, {month:'long', year:'numeric'}) + '.';
 
   const items = STATES.map(function(state) {
     const info    = (data.states && data.states[state]) || {};
@@ -770,7 +779,7 @@ function renderPipelineStatus(data, lastReports) {
   const by = function(k) { return items.filter(function(i) { return i.key === k; }); };
   const card = function(label, list, bg, fg, sub) {
     return '<div class="ps-card" style="background:' + bg + ';"><div class="ps-l" style="color:' + fg + ';">' + label + '</div>' +
-      '<div class="ps-n" style="color:' + fg + ';">' + list.length + (list.length === 1 ? ' state' : ' states') + '</div>' +
+      '<div class="ps-n" style="color:' + fg + ';">' + psCount(list) + '</div>' +
       '<div class="ps-s" style="color:' + fg + ';">' + psEsc(sub) + '</div></div>';
   };
   let cards = card('Overdue', by('overdue'), '#FEE2E2', '#B91C1C', by('overdue').length ? names(by('overdue')) : 'None');
