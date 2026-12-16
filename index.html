@@ -48,6 +48,21 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .status-tile .sub { font-size: 11px; color: #9CA3AF; margin-top: 4px; }
 
 /* State grid */
+.ps-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:4px 0 16px; }
+.ps-card { border-radius:10px; padding:12px 14px; }
+.ps-card .ps-l { font-size:12px; }
+.ps-card .ps-n { font-size:22px; font-weight:600; line-height:1.25; }
+.ps-card .ps-s { font-size:12px; }
+.ps-list { border:1px solid #E5E7F0; border-radius:10px; overflow:hidden; }
+.ps-row { display:grid; grid-template-columns:1.2fr .9fr 1.5fr 2.2fr; gap:10px; padding:10px 14px; border-bottom:1px solid #EEF0F6; align-items:center; font-size:13px; }
+.ps-row:last-child { border-bottom:none; }
+.ps-state { font-weight:600; color:#1F2937; }
+.ps-cad { font-weight:400; color:#9CA3AF; font-size:11px; }
+.ps-pill { display:inline-block; padding:2px 9px; border-radius:6px; font-size:12px; font-weight:500; }
+.ps-pill.red { background:#FEE2E2; color:#B91C1C; } .ps-pill.amber { background:#FEF3C7; color:#92400E; }
+.ps-pill.green { background:#D1FAE5; color:#047857; } .ps-pill.grey { background:#F3F4F6; color:#4B5563; }
+.ps-muted { color:#6B7280; }
+@media (max-width:720px){ .ps-row { grid-template-columns:1fr 1fr; } }
 .state-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
 .state-card { background: #f8f9ff; border: 1px solid #e5e7f0; border-radius: 8px; padding: 14px; }
 .state-card .state-name { font-size: 13px; font-weight: 600; color: #1F2937; margin-bottom: 6px; }
@@ -170,30 +185,21 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
         <span>Pipeline Status</span>
         <span id="pipeline-toggle-icon" style="font-size:15px;font-weight:700;color:var(--blue,#1a2f75);">−</span>
       </div>
-      <div class="card-sub">Live data from the Google Sheet pipeline</div>
+      <div class="card-sub" id="ps-period">Loading…</div>
 
       <div id="pipeline-body" style="display:block;">
-        <div class="grid-3" id="status-tiles">
-          <div class="status-tile"><div class="label">Form submissions</div><div class="value" id="s-total">—</div><div class="sub">from coordinators (all time)</div></div>
-          <div class="status-tile"><div class="label">Months of data</div><div class="value" id="s-processed">—</div><div class="sub">in Supabase (historical + new)</div></div>
-          <div class="status-tile"><div class="label">Last sync</div><div class="value" id="s-sync" style="font-size:13px;padding-top:4px">—</div><div class="sub">last data push to dashboard</div></div>
+        <div class="ps-cards" id="ps-cards"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px;">
+          <div style="font-size:13px;font-weight:600;color:#374151;">Most urgent first</div>
+          <button class="btn btn-secondary" onclick="openContactsCard()">Review and send reminders</button>
+        </div>
+        <div class="ps-list" id="state-grid"></div>
+        <div id="ps-footnote" style="margin-top:10px;font-size:12px;color:#6B7280;"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid #EEF0F6;font-size:11.5px;color:#9CA3AF;">
+          System details: <span id="s-total">&mdash;</span> form submissions on record &middot; <span id="s-processed">&mdash;</span> months of data &middot; last sync <span id="s-sync">&mdash;</span>
         </div>
 
-        <div class="state-grid" id="state-grid"></div>
-
         <div style="margin-top:16px">
-        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#6B7280;align-items:center;margin-bottom:6px;">
-        <span style="font-weight:500;color:#374151;">State health:</span>
-        <span><span class="dot dot-green" style="display:inline-block;vertical-align:middle"></span>&nbsp;On track</span>
-        <span><span class="dot dot-amber" style="display:inline-block;vertical-align:middle"></span>&nbsp;Overdue</span>
-        <span><span class="dot dot-grey"  style="display:inline-block;vertical-align:middle"></span>&nbsp;No recent submission</span>
-        <span style="color:#9CA3AF;font-size:11px;">(Weekly: &lt;10d / &lt;18d &nbsp;|&nbsp; Monthly: &lt;35d / &lt;50d)</span>
-      </div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#6B7280;align-items:center;margin-bottom:12px;">
-        <span style="font-weight:500;color:#374151;">Individual leads:</span>
-        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#059669;vertical-align:middle;"></span>&nbsp;Reported this period</span>
-        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#DC2626;vertical-align:middle;"></span>&nbsp;Missing this period</span>
-      </div>
       <button class="btn btn-secondary" id="refresh-status-btn" onclick="loadStatus()">↻ Refresh status</button>
       </div>
       </div>
@@ -213,7 +219,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
     </div>
 
     <!-- Reporting Contacts & Reminders (consolidated) -->
-    <div class="card">
+    <div class="card" id="contacts-card">
       <div class="card-title" onclick="toggleCard('leads-body','leads-toggle-icon')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
         <span>Reporting Contacts</span>
         <span id="leads-toggle-icon" style="font-size:15px;font-weight:700;color:var(--blue,#1a2f75);">+</span>
@@ -697,6 +703,113 @@ function getCheckedStates(id) {
 }
 
 // PIPELINE STATUS                                            
+// -- Pipeline Status (urgency-first view) ---------------------------
+function psEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function psParseDate(v) {
+  if (!v) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);   // date-only: keep it on that calendar day
+  const d = new Date(v);
+  return isNaN(d) ? null : d;
+}
+function psShort(state) {
+  const m = /\(([^)]+)\)\s*$/.exec(state);
+  return m ? m[1] : state;
+}
+// Newest real report date per state, straight from the submissions table.
+async function fetchLastReportDates() {
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/weekly_submissions?select=state,report_date&order=report_date.desc&limit=1000', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    const rows = await r.json();
+    const out = {};
+    if (Array.isArray(rows)) rows.forEach(function(x) { if (x.state && x.report_date && !out[x.state]) out[x.state] = x.report_date; });
+    return out;
+  } catch (e) { return {}; }
+}
+function psAgo(days) {
+  if (days < 1) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 21) return days + ' days ago';
+  if (days < 90) return Math.round(days / 7) + ' weeks ago';
+  return Math.round(days / 30) + ' months ago';
+}
+function renderPipelineStatus(data, lastReports) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const sun = new Date(mon);   sun.setDate(mon.getDate() + 6);
+  const fmt = function(d, o) { return d.toLocaleDateString('en-US', o); };
+  document.getElementById('ps-period').textContent =
+    'Weekly states: week of ' + fmt(mon, {month:'short', day:'numeric'}) + ' to ' + fmt(sun, {month:'short', day:'numeric'}) +
+    '. Monthly states: ' + fmt(today, {month:'long', year:'numeric'}) + '.';
+
+  const items = STATES.map(function(state) {
+    const info    = (data.states && data.states[state]) || {};
+    const cadence = stateCadence[state] === 'monthly' ? 'monthly' : 'weekly';
+    const last    = psParseDate(lastReports[state]);
+    const days    = last ? Math.round((today - last) / 86400000) : null;
+    const green   = cadence === 'monthly' ? 35 : 10;
+    const amber   = cadence === 'monthly' ? 50 : 18;
+    const key     = days === null ? 'none' : days <= green ? 'ok' : days <= amber ? 'late' : 'overdue';
+    const leads   = info.leads || [];
+    return { state: state, cadence: cadence, last: last, days: days, key: key, leads: leads };
+  });
+
+  const rank = { overdue: 0, late: 1, none: 2, ok: 3 };
+  items.sort(function(a, b) {
+    if (rank[a.key] !== rank[b.key]) return rank[a.key] - rank[b.key];
+    return (b.days || 0) - (a.days || 0);
+  });
+
+  const quiet = items.filter(function(i) { return i.key === 'none' && !i.leads.length; });
+  const rows  = items.filter(function(i) { return quiet.indexOf(i) === -1; });
+
+  const names = function(list) { return list.map(function(i) { return psShort(i.state); }).join(', ') || '—'; };
+  const by = function(k) { return items.filter(function(i) { return i.key === k; }); };
+  const card = function(label, list, bg, fg, sub) {
+    return '<div class="ps-card" style="background:' + bg + ';"><div class="ps-l" style="color:' + fg + ';">' + label + '</div>' +
+      '<div class="ps-n" style="color:' + fg + ';">' + list.length + (list.length === 1 ? ' state' : ' states') + '</div>' +
+      '<div class="ps-s" style="color:' + fg + ';">' + psEsc(sub) + '</div></div>';
+  };
+  let cards = card('Overdue', by('overdue'), '#FEE2E2', '#B91C1C', by('overdue').length ? names(by('overdue')) : 'None');
+  if (by('late').length) cards += card('Running late', by('late'), '#FEF3C7', '#92400E', names(by('late')));
+  cards += card('No reports yet', by('none'), '#F3F4F6', '#4B5563', names(by('none')));
+  cards += card('On track', by('ok'), '#D1FAE5', '#047857', names(by('ok')));
+  document.getElementById('ps-cards').innerHTML = cards;
+
+  const pill = { overdue: ['red','Overdue'], late: ['amber','Running late'], none: ['grey','No reports yet'], ok: ['green','On track'] };
+  document.getElementById('state-grid').innerHTML = rows.map(function(i) {
+    const lastTxt = i.last
+      ? 'Last report ' + fmt(i.last, {month:'short', day:'numeric'}) + ' <span class="ps-muted">(' + psAgo(i.days) + ')</span>'
+      : '<span class="ps-muted">No report on file</span>';
+    let who = '';
+    if (i.leads.length) {
+      const waiting = i.leads.filter(function(l) { return !l.reportedThisPeriod; });
+      const notDue  = i.key === 'ok' && waiting.length && waiting.every(function(l) { return l.status === 'not_yet_due'; });
+      const list    = waiting.map(function(l) { return psEsc(l.name); }).join(', ');
+      who = !waiting.length ? 'All leads have reported this period'
+          : notDue ? '<span class="ps-muted">Not yet due: ' + list + '</span>'
+          : 'Waiting on: ' + list + (i.leads.length > 1 ? ' <span class="ps-muted">(' + waiting.length + ' of ' + i.leads.length + ')</span>' : '');
+    }
+    return '<div class="ps-row">' +
+      '<div class="ps-state">' + psEsc(psShort(i.state)) + ' <span class="ps-cad">' + i.cadence + '</span></div>' +
+      '<div><span class="ps-pill ' + pill[i.key][0] + '">' + pill[i.key][1] + '</span></div>' +
+      '<div>' + lastTxt + '</div><div>' + who + '</div></div>';
+  }).join('');
+
+  document.getElementById('ps-footnote').textContent = quiet.length
+    ? 'No reports on record yet: ' + quiet.map(function(i) { return psShort(i.state) + (i.state === 'Nevada' ? ' (no leads assigned)' : ''); }).join(', ') + '.'
+    : '';
+}
+function openContactsCard() {
+  const body = document.getElementById('leads-body');
+  if (body && body.style.display === 'none') toggleCard('leads-body', 'leads-toggle-icon');
+  const c = document.getElementById('contacts-card');
+  if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 let lastStatusData = null;
 async function loadStatus() {
   document.getElementById('last-refresh').textContent = 'Loading...';
@@ -743,49 +856,8 @@ async function loadStatus() {
     const grid = document.getElementById('state-grid');
     if (!stateCadenceLoaded) stateCadenceLoaded = loadStateCadence();
     await stateCadenceLoaded;
-    grid.innerHTML = '';
-    STATES.forEach(function(state) {
-      const info      = (data.states && data.states[state]) || {};
-      const lastSub   = info.lastSubmission ? new Date(info.lastSubmission) : null;
-      const thisMonth = info.submissionsThisMonth || 0;
-      const monthsRec = info.monthsOnRecord || 0;
-      const cadence   = stateCadence[state] === 'monthly' ? 'monthly' : 'weekly';
-      const greenDays = cadence === 'monthly' ? 35 : 10;
-      const amberDays = cadence === 'monthly' ? 50 : 18;
-      const daysSince = lastSub ? Math.round((new Date() - lastSub) / 86400000) : null;
-      const dotClass  = !lastSub ? 'dot-grey' : daysSince <= greenDays ? 'dot-green' : daysSince <= amberDays ? 'dot-amber' : 'dot-grey';
-
-      // Per-lead breakdown — only present for states with more than
-      // one lead reporting separately (see LEAD_ROSTER in Code.gs).
-      let leadsHtml = '';
-      if (info.leads && info.leads.length) {
-        const periodLabel = cadence === 'monthly' ? 'this month' : 'this week';
-        leadsHtml = '<div style="margin-top:8px;padding-top:8px;border-top:0.5px solid #E5E7EB;">' +
-          info.leads.map(function(lead) {
-            const leadDot = lead.reportedThisPeriod ? '#059669' : '#DC2626';
-            const leadLast = lead.lastSubmission
-              ? new Date(lead.lastSubmission).toLocaleDateString('en-US',{month:'short',day:'numeric'})
-              : 'never';
-            return '<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#374151;margin-bottom:3px;">' +
-              '<span style="width:7px;height:7px;border-radius:50%;background:' + leadDot + ';flex-shrink:0;"></span>' +
-              '<span>' + lead.name + (lead.reportedThisPeriod ? ' — reported ' + periodLabel : ' — missing ' + periodLabel + ' (last: ' + leadLast + ')') + '</span>' +
-            '</div>';
-          }).join('') +
-        '</div>';
-      }
-
-      const card      = document.createElement('div');
-      card.className  = 'state-card';
-      card.innerHTML  =
-        '<div class="state-name"><span class="dot ' + dotClass + '"></span>' + state +
-        ' <span style="font-size:10px;color:#9CA3AF;font-weight:400;">(' + cadence + ')</span></div>' +
-        '<div class="state-meta">' +
-        (monthsRec > 0 ? 'On record: <strong>' + monthsRec + ' months</strong><br>' : '') +
-        'Last submission: ' + (lastSub ? lastSub.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'None') + '<br>' +
-        'This month: ' + thisMonth + ' submission' + (thisMonth !== 1 ? 's' : '') +
-        '</div>' + leadsHtml;
-      grid.appendChild(card);
-    });
+    const lastReports = await fetchLastReportDates();
+    renderPipelineStatus(data, lastReports);
 
     document.getElementById('last-refresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
     renderContactsTable();
